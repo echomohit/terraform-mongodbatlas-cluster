@@ -105,7 +105,7 @@ resource "mongodbatlas_cloud_backup_schedule" "this" {
     for_each = var.enable_backup_copy ? [1] : []
     content {
       cloud_provider     = var.provider_name
-      frequencies        = ["WEEKLY"]
+      frequencies        = coalesce(var.backup_copy_frequencies, [for k in keys(var.backup_policies) : upper(k)])
       region_name        = var.backup_copy_region_name
       should_copy_oplogs = false
       zone_id            = mongodbatlas_advanced_cluster.this.replication_specs.*.zone_id[0]

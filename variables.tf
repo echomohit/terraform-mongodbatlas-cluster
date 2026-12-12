@@ -131,6 +131,23 @@ variable "backup_copy_region_name" {
   default     = null
 }
 
+variable "backup_copy_frequencies" {
+  description = <<-EOT
+    Snapshot frequencies to copy to backup_copy_region_name. Atlas copies only snapshots whose frequency
+    is listed here and also has a policy in backup_policies. null copies every frequency in backup_policies.
+  EOT
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition = var.backup_copy_frequencies == null ? true : (
+      length(var.backup_copy_frequencies) > 0 &&
+      alltrue([for f in var.backup_copy_frequencies : contains(["HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY", "ON_DEMAND"], f)])
+    )
+    error_message = "backup_copy_frequencies must be null or a non-empty list of HOURLY, DAILY, WEEKLY, MONTHLY, YEARLY or ON_DEMAND."
+  }
+}
+
 variable "mongodb_atlas_public_key" {
   description = "The public key for the MongoDB Atlas API."
   type        = string

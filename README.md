@@ -116,6 +116,7 @@ module "mongodb" {
 
   enable_backup_copy      = true
   backup_copy_region_name = "AP_SOUTHEAST_1"
+  backup_copy_frequencies = ["DAILY", "WEEKLY"]
 }
 ```
 
@@ -142,6 +143,7 @@ See the [example](./example) directory for a complete runnable configuration.
 | backup_policies | Map of backup policy items (hourly, daily, weekly, monthly) | `map(object)` | see below | no |
 | enable_backup_copy | Copy backups to a secondary region | `bool` | `false` | no |
 | backup_copy_region_name | Secondary region for backup copies | `string` | `null` | no |
+| backup_copy_frequencies | Snapshot frequencies to copy (`HOURLY`, `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`, `ON_DEMAND`); `null` copies every frequency in `backup_policies` | `list(string)` | `null` | no |
 | database_users | Map of database users keyed by username (see below) | `map(object)` | `{}` | no |
 | database_user_passwords | Map of username to password for SCRAM users | `map(string)` (sensitive) | `{}` | no |
 | custom_db_roles | Map of custom database roles keyed by role name (see below) | `map(object)` | `{}` | no |
@@ -182,6 +184,10 @@ backup_policies = {
   }
 }
 ```
+
+### backup_copy_frequencies
+
+When `enable_backup_copy = true`, Atlas copies only snapshots whose frequency is in `backup_copy_frequencies` and has a matching policy in `backup_policies`. Leaving it `null` copies every frequency in `backup_policies` (the defaults above copy `DAILY` and `HOURLY`). Up to v1.3.0 this was hard-coded to `WEEKLY`, so a schedule without a `weekly` policy made no copies; upgrading changes the copy settings in place.
 
 ### database_users
 
